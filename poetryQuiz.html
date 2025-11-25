@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>诗词学习</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    // Tailwind配置
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#8B4513',     // 棕色调主色
+            secondary: '#D2B48C',   // 棕黄色辅助色
+            accent: '#CD5C5C',      // 强调色
+            light: '#F5F5DC',       // 浅色背景
+            dark: '#3E2723'         // 深色文本
+          },
+          fontFamily: {
+            song: ['"Noto Serif SC"', 'serif'],
+            kai: ['"Noto Serif SC"', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .poem-card {
+        @apply bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 cursor-pointer;
+      }
+      .btn-primary {
+        @apply bg-primary text-white px-6 py-3 rounded-lg hover:bg-opacity-90 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+      }
+      .btn-secondary {
+        @apply bg-secondary text-dark px-6 py-3 rounded-lg hover:bg-opacity-90 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-opacity-50;
+      }
+      .section-title {
+        @apply text-2xl md:text-3xl font-bold text-primary border-b-2 border-secondary pb-2 mb-6;
+      }
+      .poem-text {
+        @apply text-xl md:text-2xl font-song leading-loose text-center my-6;
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      .slide-up {
+        animation: slideUp 0.5s ease-out;
+      }
+      @keyframes slideUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-light min-h-screen text-dark">
+  <!-- 猜谜入口界面 -->
+  <div id="riddle-interface" class="container mx-auto px-4 py-8">
+    <header class="text-center mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold text-primary mb-4 slide-up">诗词猜谜</h1>
+      <p class="text-lg md:text-xl text-dark/80 max-w-2xl mx-auto slide-up" style="animation-delay: 0.1s">
+        从卡片的线索中猜出对应的诗词，解锁后即可学习完整内容
+      </p>
+    </header>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- 诗词卡片 1 - 惠州一绝 -->
+      <div class="poem-card" data-id="1" onclick="openGuessModal(1)">
+        <div class="h-48 bg-secondary bg-opacity-30 flex items-center justify-center p-6">
+          <div class="locked-content text-center">
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索1：荔枝</p>
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索2：三百颗</p>
+            <p class="text-lg"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索3：岭南</p>
+          </div>
+          <div class="unlocked-content text-center hidden">
+            <h3 class="text-2xl font-bold text-primary">惠州一绝</h3>
+            <p class="text-sm mt-2 text-dark/60">苏轼</p>
+          </div>
+        </div>
+        <div class="p-4 text-center">
+          <span class="inline-block px-3 py-1 bg-secondary bg-opacity-20 rounded-full text-sm">
+            <i class="fa fa-lock mr-1"></i>未解锁
+          </span>
+        </div>
+      </div>
+      
+      <!-- 诗词卡片 2 - 惠崇春江晚景二首其一 -->
+      <div class="poem-card" data-id="2" onclick="openGuessModal(2)">
+        <div class="h-48 bg-secondary bg-opacity-30 flex items-center justify-center p-6">
+          <div class="locked-content text-center">
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索1：蒌蒿</p>
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索2：芦芽</p>
+            <p class="text-lg"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索3：河豚</p>
+          </div>
+          <div class="unlocked-content text-center hidden">
+            <h3 class="text-2xl font-bold text-primary">惠崇春江晚景二首其一</h3>
+            <p class="text-sm mt-2 text-dark/60">苏轼</p>
+          </div>
+        </div>
+        <div class="p-4 text-center">
+          <span class="inline-block px-3 py-1 bg-secondary bg-opacity-20 rounded-full text-sm">
+            <i class="fa fa-lock mr-1"></i>未解锁
+          </span>
+        </div>
+      </div>
+      
+      <!-- 诗词卡片 3 - 浣溪沙.咏橘 -->
+      <div class="poem-card" data-id="3" onclick="openGuessModal(3)">
+        <div class="h-48 bg-secondary bg-opacity-30 flex items-center justify-center p-6">
+          <div class="locked-content text-center">
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索1：橘</p>
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索2：黄金蕊</p>
+            <p class="text-lg"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索3：玉骨</p>
+          </div>
+          <div class="unlocked-content text-center hidden">
+            <h3 class="text-2xl font-bold text-primary">浣溪沙.咏橘</h3>
+            <p class="text-sm mt-2 text-dark/60">苏轼</p>
+          </div>
+        </div>
+        <div class="p-4 text-center">
+          <span class="inline-block px-3 py-1 bg-secondary bg-opacity-20 rounded-full text-sm">
+            <i class="fa fa-lock mr-1"></i>未解锁
+          </span>
+        </div>
+      </div>
+      
+      <!-- 诗词卡片 4 - 於潜僧绿筠轩 -->
+      <div class="poem-card" data-id="4" onclick="openGuessModal(4)">
+        <div class="h-48 bg-secondary bg-opacity-30 flex items-center justify-center p-6">
+          <div class="locked-content text-center">
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索1：肉</p>
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索2：竹</p>
+            <p class="text-lg"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索3：腹</p>
+          </div>
+          <div class="unlocked-content text-center hidden">
+            <h3 class="text-2xl font-bold text-primary">於潜僧绿筠轩</h3>
+            <p class="text-sm mt-2 text-dark/60">苏轼</p>
+          </div>
+        </div>
+        <div class="p-4 text-center">
+          <span class="inline-block px-3 py-1 bg-secondary bg-opacity-20 rounded-full text-sm">
+            <i class="fa fa-lock mr-1"></i>未解锁
+          </span>
+        </div>
+      </div>
+      
+      <!-- 诗词卡片 5 - 猪肉颂 -->
+      <div class="poem-card" data-id="5" onclick="openGuessModal(5)">
+        <div class="h-48 bg-secondary bg-opacity-30 flex items-center justify-center p-6">
+          <div class="locked-content text-center">
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索1：猪肉</p>
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索2：慢火</p>
+            <p class="text-lg"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索3：少酒</p>
+          </div>
+          <div class="unlocked-content text-center hidden">
+            <h3 class="text-2xl font-bold text-primary">猪肉颂</h3>
+            <p class="text-sm mt-2 text-dark/60">苏轼</p>
+          </div>
+        </div>
+        <div class="p-4 text-center">
+          <span class="inline-block px-3 py-1 bg-secondary bg-opacity-20 rounded-full text-sm">
+            <i class="fa fa-lock mr-1"></i>未解锁
+          </span>
+        </div>
+      </div>
+      
+      <!-- 诗词卡片 6 - 初到黄州 -->
+      <div class="poem-card" data-id="6" onclick="openGuessModal(6)">
+        <div class="h-48 bg-secondary bg-opacity-30 flex items-center justify-center p-6">
+          <div class="locked-content text-center">
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索1：鱼</p>
+            <p class="text-lg mb-2"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索2：笋</p>
+            <p class="text-lg"><i class="fa fa-lightbulb-o text-accent mr-2"></i>线索3：藜羹</p>
+          </div>
+          <div class="unlocked-content text-center hidden">
+            <h3 class="text-2xl font-bold text-primary">初到黄州</h3>
+            <p class="text-sm mt-2 text-dark/60">苏轼</p>
+          </div>
+        </div>
+        <div class="p-4 text-center">
+          <span class="inline-block px-3 py-1 bg-secondary bg-opacity-20 rounded-full text-sm">
+            <i class="fa fa-lock mr-1"></i>未解锁
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 猜诗词弹窗 -->
+  <div id="guess-modal" class="fixed inset-0 bg-dark bg-opacity-50 flex items-center justify-center z-50 hidden fade-in">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+      <div class="p-6 border-b">
+        <h2 class="text-2xl font-bold text-primary">请选择正确的诗词</h2>
+      </div>
+      <div class="p-4 max-h-96 overflow-y-auto">
+        <ul id="poem-list" class="space-y-2">
+          <li class="p-3 border rounded-lg hover:bg-secondary bg-opacity-20 cursor-pointer transition-colors" data-poem-id="1">惠州一绝</li>
+          <li class="p-3 border rounded-lg hover:bg-secondary bg-opacity-20 cursor-pointer transition-colors" data-poem-id="2">惠崇春江晚景二首其一</li>
+          <li class="p-3 border rounded-lg hover:bg-secondary bg-opacity-20 cursor-pointer transition-colors" data-poem-id="3">浣溪沙.咏橘</li>
+          <li class="p-3 border rounded-lg hover:bg-secondary bg-opacity-20 cursor-pointer transition-colors" data-poem-id="4">於潜僧绿筠轩</li>
+          <li class="p-3 border rounded-lg hover:bg-secondary bg-opacity-20 cursor-pointer transition-colors" data-poem-id="5">猪肉颂</li>
+          <li class="p-3 border rounded-lg hover:bg-secondary bg-opacity-20 cursor-pointer transition-colors" data-poem-id="6">初到黄州</li>
+        </ul>
+      </div>
+      <div class="p-4 border-t flex justify-end">
+        <button class="btn-secondary" onclick="closeGuessModal()">取消</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 猜对提示弹窗 -->
+  <div id="correct-modal" class="fixed inset-0 bg-dark bg-opacity-50 flex items-center justify-center z-50 hidden fade-in">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 p-6 text-center">
+      <div class="text-5xl text-green-500 mb-4">
+        <i class="fa fa-check-circle"></i>
+      </div>
+      <h2 class="text-2xl font-bold text-primary mb-2">恭喜你，猜对了！</h2>
+      <p class="mb-6">这首诗词已解锁，现在可以学习了</p>
+      <button class="btn-primary" onclick="closeCorrectModal()">确定</button>
+    </div>
+  </div>
+  
+  <!-- 猜错提示弹窗 -->
+  <div id="wrong-modal" class="fixed inset-0 bg-dark bg-opacity-50 flex items-center justify-center z-50 hidden fade-in">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 p-6 text-center">
+      <div class="text-5xl text-red-500 mb-4">
+        <i class="fa fa-times-circle"></i>
+      </div>
+      <h2 class="text-2xl font-bold text-primary mb-2">答错了</h2>
+      <p class="mb-6">再仔细想想，从线索中寻找答案吧</p>
+      <button class="btn-primary" onclick="closeWrongModal()">再试一次</button>
+    </div>
+  </div>
+  
+  <!-- 诗词学习界面 (初始隐藏) -->
+  <div id="poem-interface" class="hidden">
+    <!-- 返回按钮 -->
+    <div class="sticky top-0 bg-light bg-opacity-90 shadow-md z-40 py-4 px-6">
+      <button id="back-btn" class="btn-secondary flex items-center">
+        <i class="fa fa-arrow-left mr-2"></i> 返回猜谜界面
+      </button>
+    </div>
+    
+    <div class="container mx-auto px-4 py-8">
+      <!-- 诗词内容将通过JS动态加载 -->
+      <div id="poem-content" class="space-y-12">
+        <!-- 动态内容区域 -->
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // 全局变量
+    let currentCardId = null;
+    let unlockedPoems = [];
+    let voicesLoaded = false;
+    
+    // 预加载语音列表
+    if ('speechSynthesis' in window) {
+      // 首次加载语音
+      window.speechSynthesis.getVoices();
+      
+      // 监听语音列表变化事件
+      window.speechSynthesis.onvoiceschanged = () => {
+        voicesLoaded = true;
+        const voices = window.speechSynthesis.getVoices();
+        console.log('可用语音列表:', voices.map(v => v.name + ' (' + v.lang + ')'));
+      };
+    }
+    
+    // 诗词数据
+    const poemsData = [
+      {
+        id: 1,
+        title: "惠州一绝",
+        author: "苏轼",
+        content: `罗浮山下四时春，卢橘杨梅次第新。
+日啖荔枝三百颗，不辞长作岭南人。`,
+        audio: "https://example.com/audio1.mp3", // 示例音频链接
+        keywords: [
+          { word: "罗浮山", explanation: "位于广东省惠州市，是岭南名山" },
+          { word: "四时春", explanation: "一年四季都像春天一样" },
+          { word: "卢橘", explanation: "指枇杷" },
+          { word: "次第新", explanation: "依次成熟新鲜" },
+          { word: "啖", explanation: "吃" },
+          { word: "岭南", explanation: "指中国南方五岭以南地区" }
+        ],
+        background: {
+          year: "1096年",
+          dynasty: "北宋",
+          content: "本诗是苏轼被贬惠州时所作。当时苏轼已年近花甲，却依然保持着乐观豁达的人生态度。诗中通过对岭南风物的赞美，表达了他随遇而安的旷达情怀。"
+        },
+        story: "苏轼在惠州时，虽然生活清苦，但他总能从日常小事中找到乐趣。当地盛产荔枝，他非常喜爱，甚至说自己愿意永远做一个岭南人。这体现了他无论身处何种逆境，都能发现生活之美的人生智慧。据说他在惠州还写下了许多描写当地美食的诗篇，展现了他对生活的热爱。",
+        exercises: [
+          {
+            type: "基础题",
+            question: "诗中提到的水果不包括下列哪一项？",
+            options: ["荔枝", "杨梅", "苹果", "卢橘"],
+            answer: 2
+          },
+          {
+            type: "基础题",
+            question: "\"日啖荔枝三百颗\"中的\"啖\"是什么意思？",
+            options: ["看", "买", "吃", "种"],
+            answer: 2
+          },
+          {
+            type: "提高题",
+            question: "诗人表达了对哪个地区的喜爱？",
+            options: ["江南", "岭南", "塞北", "中原"],
+            answer: 1
+          },
+          {
+            type: "提高题",
+            question: "\"卢橘杨梅次第新\"中\"次第新\"指的是什么？",
+            options: ["同时成熟", "依次成熟", "永不成熟", "突然成熟"],
+            answer: 1
+          },
+          {
+            type: "拓展题",
+            question: "本诗表达了诗人怎样的心境？",
+            options: ["悲观失望", "随遇而安", "思乡心切", "壮志未酬"],
+            answer: 1
+          },
+          {
+            type: "拓展题",
+            question: "苏轼写这首诗时被贬往哪里？",
+            options: ["惠州", "黄州", "儋州", "密州"],
+            answer: 0
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "惠崇春江晚景二首其一",
+        author: "苏轼",
+        content: `竹外桃花三两枝，春江水暖鸭先知。
+蒌蒿满地芦芽短，正是河豚欲上时。`,
+        audio: "https://example.com/audio2.mp3",
+        keywords: [
+          { word: "三两枝", explanation: "表示数量不多" },
+          { word: "水暖", explanation: "江水变暖" },
+          { word: "蒌蒿", explanation: "一种春季生长的野菜" },
+          { word: "芦芽", explanation: "芦苇的嫩芽，可食用" },
+          { word: "河豚", explanation: "一种味道鲜美但有毒的鱼类" },
+          { word: "欲上", explanation: "将要逆流而上" }
+        ],
+        background: {
+          year: "1085年左右",
+          dynasty: "北宋",
+          content: "这是一首题画诗，是苏轼为惠崇的《春江晚景》画作所题。惠崇是北宋著名僧人画家，以画雁和小景著称。苏轼通过诗的形式再现了画中的春景，并融入了自己的想象。"
+        },
+        story: "据说苏轼非常喜欢惠崇的画作，看到这幅春江晚景图后，即兴创作了这首诗。诗中不仅描绘了画中的景象，还通过\"春江水暖鸭先知\"这样的句子，加入了画家没有直接画出的细节和感受。尤其最后一句写河豚欲上，更是诗人根据时节特点进行的合理想象，展现了他对生活的细致观察。",
+        exercises: [
+          {
+            type: "基础题",
+            question: "诗中提到的植物不包括？",
+            options: ["竹子", "桃花", "蒌蒿", "梅花"],
+            answer: 3
+          },
+          {
+            type: "基础题",
+            question: "\"春江水暖鸭先知\"中，谁先知道江水变暖？",
+            options: ["人", "鸭", "鱼", "鸟"],
+            answer: 1
+          },
+          {
+            type: "提高题",
+            question: "这首诗描写的是什么季节的景色？",
+            options: ["春天", "夏天", "秋天", "冬天"],
+            answer: 0
+          },
+          {
+            type: "提高题",
+            question: "本诗是为谁的画作所题？",
+            options: ["吴道子", "惠崇", "顾恺之", "王维"],
+            answer: 1
+          },
+          {
+            type: "拓展题",
+            question: "\"正是河豚欲上时\"中的\"河豚\"指的是什么？",
+            options: ["一种鸟", "一种鱼", "一种花", "一种草"],
+            answer: 1
+          },
+          {
+            type: "拓展题",
+            question: "下列哪句诗体现了作者的想象？",
+            options: ["竹外桃花三两枝", "春江水暖鸭先知", "蒌蒿满地芦芽短", "正是河豚欲上时"],
+            answer: 3
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "浣溪沙.咏橘",
+        author: "苏轼",
+        content: `菊暗荷枯一夜霜。新苞绿叶照林光。
+竹篱茅舍出青黄。香雾噀人惊半破，
+清泉流齿怯初尝。吴姬三日手犹香。`,
+        audio: "https://example.com/audio3.mp3",
+        keywords: [
+          { word: "新苞", explanation: "指新结的橘子" },
+          { word: "青黄", explanation: "指橘子青黄相间的颜色" },
+          { word: "香雾", explanation: "指橘子的香气" },
+          { word: "噀人", explanation: "香气扑人" },
+          { word: "怯初尝", explanation: "初尝时有些胆怯的样子" },
+          { word: "吴姬", explanation: "指江南一带的女子" }
+        ],
+        background: {
+          year: "1089年",
+          dynasty: "北宋",
+          content: "这首词是苏轼在杭州任知州时所作。当时苏轼经历了乌台诗案后被贬，后又被召回任职。词中通过对橘子的描绘，既赞美了橘子的美好，也寄托了自己的品格追求。"
+        },
+        story: "苏轼在杭州任职期间，非常喜爱当地的风物。一次，他看到经霜后的橘子格外诱人，便写下了这首咏橘词。词中不仅描写了橘子的外形、颜色，还细致描绘了剥橘时香气扑鼻、初尝时的感受，甚至写到女子剥过橘子后手上余香三日不散，将橘子的美好描绘得淋漓尽致。这不仅是对橘子的赞美，也体现了苏轼对生活细节的热爱。",
+        exercises: [
+          {
+            type: "基础题",
+            question: "这首词描写的是什么水果？",
+            options: ["苹果", "橘子", "梨", "桃"],
+            answer: 1
+          },
+          {
+            type: "基础题",
+            question: "\"菊暗荷枯一夜霜\"描写的是什么季节？",
+            options: ["春", "夏", "秋", "冬"],
+            answer: 2
+          },
+          {
+            type: "提高题",
+            question: "\"竹篱茅舍出青黄\"中的\"青黄\"指的是什么？",
+            options: ["菊花和荷花", "树叶的颜色", "橘子的颜色", "晚霞的颜色"],
+            answer: 2
+          },
+          {
+            type: "提高题",
+            question: "\"香雾噀人惊半破\"描写的是什么情景？",
+            options: ["花开", "剥橘", "煮茶", "酿酒"],
+            answer: 1
+          },
+          {
+            type: "拓展题",
+            question: "词中通过对橘子的描写，表达了作者怎样的情感？",
+            options: ["对生活的热爱", "对故乡的思念", "对仕途的厌倦", "对友人的怀念"],
+            answer: 0
+          },
+          {
+            type: "拓展题",
+            question: "这首词的体裁是什么？",
+            options: ["律诗", "绝句", "词", "曲"],
+            answer: 2
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "於潜僧绿筠轩",
+        author: "苏轼",
+        content: `可使食无肉，不可居无竹。
+无肉令人瘦，无竹令人俗。
+人瘦尚可肥，士俗不可医。
+旁人笑此言，似高还似痴。
+若对此君仍大嚼，世间那有扬州鹤？`,
+        audio: "https://example.com/audio4.mp3",
+        keywords: [
+          { word: "食无肉", explanation: "吃饭没有肉" },
+          { word: "居无竹", explanation: "居住的地方没有竹子" },
+          { word: "令人瘦", explanation: "使人变瘦" },
+          { word: "令人俗", explanation: "使人变得庸俗" },
+          { word: "士俗", explanation: "读书人庸俗" },
+          { word: "大嚼", explanation: "大口咀嚼（指吃肉）" }
+        ],
+        background: {
+          year: "1073年",
+          dynasty: "北宋",
+          content: "这首诗是苏轼在杭州通判任上，游历於潜（今属浙江杭州）时，为当地僧人绿筠轩所作。诗中通过对竹与肉的对比，表达了作者对精神追求高于物质享受的观点。"
+        },
+        story: "据说於潜僧的绿筠轩是一个以竹子环绕的雅致居所。苏轼来访时，看到这里的清幽环境，深有感触，便写下了这首诗。诗中提出了著名的\"不可居无竹\"的观点，认为没有肉吃只会让人变瘦，而没有竹子相伴则会让人变得庸俗。瘦了还可以再胖起来，但若变得庸俗就无可救药了。这种对精神境界的追求，成为了后世文人雅士的生活信条。",
+        exercises: [
+          {
+            type: "基础题",
+            question: "诗中认为什么比肉更重要？",
+            options: ["鱼", "竹", "酒", "茶"],
+            answer: 1
+          },
+          {
+            type: "基础题",
+            question: "\"无肉令人瘦，无竹令人俗\"的意思是？",
+            options: [
+              "没有肉会变瘦，没有竹会变俗",
+              "没有肉和竹都会变瘦变俗",
+              "有肉有竹才不会瘦和俗",
+              "肉比竹更重要"
+            ],
+            answer: 0
+          },
+          {
+            type: "提高题",
+            question: "诗人认为下列哪项是不可医治的？",
+            options: ["贫穷", "疾病", "瘦弱", "庸俗"],
+            answer: 3
+          },
+          {
+            type: "提高题",
+            question: "\"若对此君仍大嚼\"中的\"此君\"指的是什么？",
+            options: ["僧人", "友人", "竹子", "仙鹤"],
+            answer: 2
+          },
+          {
+            type: "拓展题",
+            question: "这首诗表达了作者怎样的价值观？",
+            options: [
+              "物质享受高于一切",
+              "精神追求高于物质享受",
+              "既要物质享受也要精神追求",
+              "不重视物质和精神追求"
+            ],
+            answer: 1
+          },
+          {
+            type: "拓展题",
+            question: "诗中的\"扬州鹤\"象征着什么？",
+            options: ["长寿", "富贵", "两全其美的事情", "远方的故乡"],
+            answer: 2
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: "猪肉颂",
+        author: "苏轼",
+        content: `黄州好猪肉，价贱如泥土。
+贵者不肯吃，贫者不解煮。
+慢着火，少着水，火候足时它自美。
+每日起来打一碗，饱得自家君莫管。`,
+        audio: "https://example.com/audio5.mp3",
+        keywords: [
+          { word: "价贱如泥土", explanation: "价格便宜得像泥土一样" },
+          { word: "不解煮", explanation: "不知道如何烹饪" },
+          { word: "慢着火", explanation: "用小火慢煮" },
+          { word: "少着水", explanation: "少放一些水" },
+          { word: "火候足", explanation: "烹饪的火力和时间足够" },
+          { word: "打一碗", explanation: "盛一碗" }
+        ],
+        background: {
+          year: "1080-1084年间",
+          dynasty: "北宋",
+          content: "这首诗是苏轼被贬黄州期间所作。当时苏轼生活困顿，而黄州的猪肉价格便宜，他便研究出了猪肉的烹饪方法。这首诗不仅介绍了红烧肉的做法，更体现了他在逆境中自得其乐的生活态度。"
+        },
+        story: "苏轼被贬黄州时，生活十分清苦。当地猪肉价格低廉，却因富贵人家不屑吃，贫苦人家不知如何烹饪而少有人问津。苏轼便琢磨出了一套慢火细炖的烹饪方法，做出了美味的红烧肉（后人称为\"东坡肉\"）。他在诗中详细介绍了做法：\"慢着火，少着水，火候足时它自美\"，至今仍是烹饪红烧肉的基本原则。这首诗既体现了他的生活智慧，也展现了他乐观豁达的人生态度。",
+        exercises: [
+          {
+            type: "基础题",
+            question: "这首诗描写的是什么食材？",
+            options: ["牛肉", "羊肉", "猪肉", "鸡肉"],
+            answer: 2
+          },
+          {
+            type: "基础题",
+            question: "\"黄州好猪肉\"中的黄州是现在的哪里？",
+            options: ["湖北黄冈", "江苏苏州", "安徽黄山", "江西九江"],
+            answer: 0
+          },
+          {
+            type: "提高题",
+            question: "诗中提到的烹饪方法不包括？",
+            options: ["慢着火", "少着水", "大火快炒", "火候足"],
+            answer: 2
+          },
+          {
+            type: "提高题",
+            question: "当时猪肉价格如何？",
+            options: ["昂贵", "便宜", "适中", "时涨时跌"],
+            answer: 1
+          },
+          {
+            type: "拓展题",
+            question: "这首诗体现了作者怎样的生活态度？",
+            options: [
+              "悲观消极",
+              "随遇而安、自得其乐",
+              "愤世嫉俗",
+              "贪图享乐"
+            ],
+            answer: 1
+          },
+          {
+            type: "拓展题",
+            question: "这首诗与哪种传统名菜有关？",
+            options: ["北京烤鸭", "东坡肉", "宫保鸡丁", "鱼香肉丝"],
+            answer: 1
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: "初到黄州",
+        author: "苏轼",
+        content: `自笑平生为口忙，老来事业转荒唐。
+长江绕郭知鱼美，好竹连山觉笋香。
+逐客不妨员外置，诗人例作水曹郎。
+只惭无补丝毫事，尚费官家压酒囊。`,
+        audio: "https://example.com/audio6.mp3",
+        keywords: [
+          { word: "为口忙", explanation: "为了生计而忙碌，也暗指因言获罪" },
+          { word: "鱼美", explanation: "鱼肉鲜美" },
+          { word: "笋香", explanation: "竹笋清香" },
+          { word: "逐客", explanation: "被贬谪的官员" },
+          { word: "员外置", explanation: "指安置为员外官，有职无权" },
+          { word: "压酒囊", explanation: "指官府供给的酒钱" }
+        ],
+        background: {
+          year: "1080年",
+          dynasty: "北宋",
+          content: "这首诗是苏轼因乌台诗案被贬黄州后，刚到黄州时所作。诗中既表达了对自己遭遇的自嘲，也描写了对黄州风物的喜爱，展现了他在逆境中自我调适的能力。"
+        },
+        story: "乌台诗案是苏轼人生的重大转折点，他几乎因此丧命，最终被贬为黄州团练副使，一个有职无权的闲职。初到黄州时，苏轼心情复杂，写下了这首诗。诗中开头\"自笑平生为口忙\"既是自嘲一生为生计奔波，也暗指自己因文字（口舌）惹祸。但随后他便发现了黄州的美好：长江里的鲜鱼，山中的嫩笋，这些都让他感到生活的乐趣。这种在逆境中发现美好、自我宽慰的能力，正是苏轼人格魅力的体现。",
+        exercises: [
+          {
+            type: "基础题",
+            question: "诗人初到的地方是哪里？",
+            options: ["惠州", "黄州", "儋州", "密州"],
+            answer: 1
+          },
+          {
+            type: "基础题",
+            question: "诗中提到的食物不包括？",
+            options: ["鱼", "笋", "肉", "无"],
+            answer: 2
+          },
+          {
+            type: "提高题",
+            question: "\"自笑平生为口忙\"中的\"为口忙\"暗含了什么意思？",
+            options: [
+              "只为吃饭忙碌",
+              "因说话和文字惹祸",
+              "喜欢美食",
+              "从事口舌相关工作"
+            ],
+            answer: 1
+          },
+          {
+            type: "提高题",
+            question: "\"逐客不妨员外置\"中的\"逐客\"指的是什么人？",
+            options: ["商人", "游客", "被贬谪的官员", "流浪者"],
+            answer: 2
+          },
+          {
+            type: "拓展题",
+            question: "这首诗表达了作者怎样的情感？",
+            options: [
+              "纯粹的悲观失望",
+              "纯粹的乐观豁达",
+              "悲中带喜，自我调适",
+              "愤怒不平"
+            ],
+            answer: 2
+          },
+          {
+            type: "拓展题",
+            question: "作者写下这首诗的背景是什么？",
+            options: [
+              "科举中第后",
+              "乌台诗案被贬后",
+              "升官赴任时",
+              "退休归乡后"
+            ],
+            answer: 1
+          }
+        ]
+      }
+    ];
+    
+    // 打开猜谜弹窗
+    function openGuessModal(cardId) {
+      currentCardId = cardId;
+      document.getElementById('guess-modal').classList.remove('hidden');
+      
+      // 如果卡片已解锁，直接跳转到学习界面
+      if (unlockedPoems.includes(cardId)) {
+        closeGuessModal();
+        showPoemInterface(cardId);
+      }
+    }
+    
+    // 关闭猜谜弹窗
+    function closeGuessModal() {
+      document.getElementById('guess-modal').classList.add('hidden');
+      currentCardId = null;
+    }
+    
+    // 关闭猜对提示
+    function closeCorrectModal() {
+      document.getElementById('correct-modal').classList.add('hidden');
+      // 显示诗词学习界面
+      showPoemInterface(currentCardId);
+    }
+    
+    // 关闭猜错提示
+    function closeWrongModal() {
+      document.getElementById('wrong-modal').classList.add('hidden');
+    }
+    
+    // 处理诗词选择
+    document.querySelectorAll('#poem-list li').forEach(item => {
+      item.addEventListener('click', function() {
+        const selectedPoemId = parseInt(this.getAttribute('data-poem-id'));
+        
+        if (selectedPoemId === currentCardId) {
+          // 猜对了
+          document.getElementById('guess-modal').classList.add('hidden');
+          document.getElementById('correct-modal').classList.remove('hidden');
+          
+          // 标记为已解锁
+          if (!unlockedPoems.includes(currentCardId)) {
+            unlockedPoems.push(currentCardId);
+            
+            // 更新卡片显示
+            const card = document.querySelector(`.poem-card[data-id="${currentCardId}"]`);
+            card.querySelector('.locked-content').classList.add('hidden');
+            card.querySelector('.unlocked-content').classList.remove('hidden');
+            card.querySelector('span').innerHTML = '<i class="fa fa-unlock mr-1"></i>已解锁';
+            card.querySelector('span').classList.remove('bg-secondary', 'bg-opacity-20');
+            card.querySelector('span').classList.add('bg-green-100', 'text-green-800');
+          }
+        } else {
+          // 猜错了
+          document.getElementById('guess-modal').classList.add('hidden');
+          document.getElementById('wrong-modal').classList.remove('hidden');
+        }
+      });
+    });
+    
+    // 显示诗词学习界面
+    function showPoemInterface(poemId) {
+      const poem = poemsData.find(p => p.id === poemId);
+      if (!poem) return;
+      
+      // 填充诗词内容
+      const contentContainer = document.getElementById('poem-content');
+      contentContainer.innerHTML = `
+        <div class="text-center slide-up">
+          <h2 class="text-3xl md:text-4xl font-bold text-primary mb-2">${poem.title}</h2>
+          <p class="text-xl text-dark/70">${poem.author}</p>
+        </div>
+        
+        <!-- 诗词内容 -->
+        <div class="bg-white p-6 rounded-xl shadow-md slide-up" style="animation-delay: 0.1s">
+          <div class="poem-text whitespace-pre-line">${poem.content}</div>
+        </div>
+        
+        <!-- 朗读功能 -->
+        <div class="slide-up" style="animation-delay: 0.2s">
+          <h3 class="section-title">诗词朗读</h3>
+          <div class="bg-white p-6 rounded-xl shadow-md">
+            <button id="read-btn" class="btn-primary flex items-center">
+              <i class="fa fa-play mr-2"></i> 播放朗读
+            </button>
+            <p class="text-sm text-dark/60 mt-2">使用浏览器TTS朗读诗词内容</p>
+          </div>
+        </div>
+        
+        <!-- 关键词解释 -->
+        <div class="slide-up" style="animation-delay: 0.3s">
+          <h3 class="section-title">关键词解释</h3>
+          <div class="bg-white p-6 rounded-xl shadow-md">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${poem.keywords.map(keyword => `
+                <div class="flex items-start">
+                  <span class="font-bold text-primary mr-2">${keyword.word}：</span>
+                  <span>${keyword.explanation}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+        
+        <!-- 背景知识 -->
+        <div class="slide-up" style="animation-delay: 0.4s">
+          <h3 class="section-title">背景知识</h3>
+          <div class="bg-white p-6 rounded-xl shadow-md">
+            <p class="mb-3"><span class="font-bold">年代：</span>${poem.background.dynasty} ${poem.background.year}</p>
+            <p>${poem.background.content}</p>
+          </div>
+        </div>
+        
+        <!-- 相关小故事 -->
+        <div class="slide-up" style="animation-delay: 0.5s">
+          <h3 class="section-title">诗词相关小故事</h3>
+          <div class="bg-white p-6 rounded-xl shadow-md">
+            <p>${poem.story}</p>
+          </div>
+        </div>
+        
+        <!-- 配套练习 -->
+        <div class="slide-up" style="animation-delay: 0.6s">
+          <h3 class="section-title">配套练习</h3>
+          <div class="bg-white p-6 rounded-xl shadow-md space-y-8">
+            ${poem.exercises.map((exercise, index) => `
+              <div class="exercise-item" data-index="${index}">
+                <p class="font-bold mb-3">${exercise.type} ${Math.floor(index/2)+1}：${exercise.question}</p>
+                <div class="space-y-2">
+                  ${exercise.options.map((option, optIndex) => `
+                    <div class="option-item border rounded p-3 hover:bg-secondary bg-opacity-10 cursor-pointer transition-colors" data-opt-index="${optIndex}">
+                      <span class="inline-block w-6 text-center mr-2">${String.fromCharCode(65 + optIndex)}</span>
+                      <span>${option}</span>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="feedback mt-3 hidden"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      
+      // 绑定朗读按钮事件（使用浏览器TTS）
+      let isSpeaking = false;
+      let utterance = null;
+      
+      document.getElementById('read-btn').addEventListener('click', function() {
+        // 检查浏览器是否支持TTS
+        if (!('speechSynthesis' in window)) {
+          alert('抱歉，您的浏览器不支持语音合成功能');
+          return;
+        }
+        
+        // 如果正在朗读，则停止
+        if (isSpeaking) {
+          window.speechSynthesis.cancel();
+          isSpeaking = false;
+          this.innerHTML = '<i class="fa fa-play mr-2"></i> 播放朗读';
+          return;
+        }
+        
+        // 创建语音合成对象
+        utterance = new SpeechSynthesisUtterance();
+        
+        // 设置朗读的文本（诗词标题 + 作者 + 内容）
+        utterance.text = poem.title + '，' + poem.author + '，' + poem.content;
+        
+        // 设置语言为中文
+        utterance.lang = 'zh-CN';
+        
+        // 获取可用的语音列表并选择男声
+        const voices = window.speechSynthesis.getVoices();
+        
+        // 男声关键词列表（不同系统和浏览器的男声标识）
+        const maleKeywords = [
+          'Male', '男', 'male',
+          'Yunyang', 'Kangkang', 'Yunxi', 'Yunjian', 'Yunfeng',  // Microsoft中文男声
+          'Sin-ji', 'Chong',  // macOS中文男声
+          'Huihui',  // 某些系统的中文男声
+          'zh-CN-YunxiNeural', 'zh-CN-YunyangNeural', 'zh-CN-YunjianNeural'
+        ];
+        
+        // 查找中文男声
+        let maleVoice = voices.find(voice => {
+          if (!voice.lang.includes('zh')) return false;
+          return maleKeywords.some(keyword => 
+            voice.name.toLowerCase().includes(keyword.toLowerCase())
+          );
+        });
+        
+        // 如果没找到明确的男声，选择第一个中文语音
+        if (!maleVoice) {
+          maleVoice = voices.find(voice => voice.lang.includes('zh'));
+        }
+        
+        if (maleVoice) {
+          utterance.voice = maleVoice;
+          console.log('使用语音:', maleVoice.name, '语言:', maleVoice.lang);
+        }
+        
+        // 设置语速（0.1-10，默认1）
+        utterance.rate = 0.8;
+        
+        // 设置音调（0-2，默认1）- 降低音调使声音更像男声
+        utterance.pitch = 0.8;
+        
+        // 设置音量（0-1，默认1）
+        utterance.volume = 1;
+        
+        // 朗读开始事件
+        utterance.onstart = () => {
+          isSpeaking = true;
+          this.innerHTML = '<i class="fa fa-stop mr-2"></i> 停止朗读';
+        };
+        
+        // 朗读结束事件
+        utterance.onend = () => {
+          isSpeaking = false;
+          this.innerHTML = '<i class="fa fa-play mr-2"></i> 播放朗读';
+        };
+        
+        // 朗读错误事件
+        utterance.onerror = (event) => {
+          isSpeaking = false;
+          this.innerHTML = '<i class="fa fa-play mr-2"></i> 播放朗读';
+          console.error('语音合成出错:', event);
+        };
+        
+        // 开始朗读
+        window.speechSynthesis.speak(utterance);
+      });
+      
+      // 绑定练习选项事件
+      document.querySelectorAll('.option-item').forEach(option => {
+        option.addEventListener('click', function() {
+          const exerciseIndex = parseInt(this.closest('.exercise-item').getAttribute('data-index'));
+          const optIndex = parseInt(this.getAttribute('data-opt-index'));
+          const exercise = poem.exercises[exerciseIndex];
+          const feedback = this.closest('.exercise-item').querySelector('.feedback');
+          
+          // 移除同题其他选项的选中状态
+          this.closest('.exercise-item').querySelectorAll('.option-item').forEach(opt => {
+            opt.classList.remove('bg-green-100', 'bg-red-100', 'border-green-500', 'border-red-500');
+            opt.classList.add('border');
+          });
+          
+          // 判断答案是否正确
+          if (optIndex === exercise.answer) {
+            this.classList.add('bg-green-100', 'border-green-500');
+            this.classList.remove('border');
+            feedback.innerHTML = '<span class="text-green-600"><i class="fa fa-check mr-1"></i> 回答正确！</span>';
+          } else {
+            this.classList.add('bg-red-100', 'border-red-500');
+            this.classList.remove('border');
+            feedback.innerHTML = `<span class="text-red-600"><i class="fa fa-times mr-1"></i> 回答错误，正确答案是${String.fromCharCode(65 + exercise.answer)}</span>`;
+          }
+          
+          feedback.classList.remove('hidden');
+        });
+      });
+      
+      // 显示诗词学习界面，隐藏猜谜界面
+      document.getElementById('riddle-interface').classList.add('hidden');
+      document.getElementById('poem-interface').classList.remove('hidden');
+      
+      // 滚动到顶部
+      window.scrollTo(0, 0);
+    }
+    
+    // 返回猜谜界面
+    document.getElementById('back-btn').addEventListener('click', function() {
+      // 停止TTS朗读
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      
+      // 显示猜谜界面，隐藏诗词学习界面
+      document.getElementById('poem-interface').classList.add('hidden');
+      document.getElementById('riddle-interface').classList.remove('hidden');
+    });
+    
+    // 已解锁诗词点击直接进入学习界面
+    document.querySelectorAll('.poem-card').forEach(card => {
+      card.addEventListener('click', function() {
+        const cardId = parseInt(this.getAttribute('data-id'));
+        if (unlockedPoems.includes(cardId)) {
+          showPoemInterface(cardId);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
+```
